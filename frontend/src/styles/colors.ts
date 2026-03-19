@@ -1,0 +1,18 @@
+export const colors = {
+  headerFooter: '#0B0C36',
+  sidebar: '#262D48',
+  title: '#88FF96',
+  accent: '#004B1D',
+  contentBg: '#dce3ee',
+  card: '#ffffff',
+  inputBg: '#f8fafc',
+  panelBg: '#f1f5f9',
+  textDark: '#1e293b',
+  textMid: '#374151',
+  textSubtle: '#64748b',
+  textPlaceholder: '#94a3b8',
+  borderDefault: '#cbd5e1',
+  borderLight: '#e2e8f0',
+  error: '#dc2626',
+  warning: '#d97706',
+} as const;

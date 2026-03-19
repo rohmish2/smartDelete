@@ -1,0 +1,23 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body, #root {
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Share', system-ui, sans-serif;
+  line-height: 1.5;
+  font-size: 16px;
+  background: #0B0C36;
+}
+
+button {
+  font-family: 'Share', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+input, select {
+  font-family: 'Share', system-ui, sans-serif;
+}

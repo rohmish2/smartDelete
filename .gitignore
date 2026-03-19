@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+*.egg
+dist/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Electron
+frontend/out/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Environment
+.env
+.env.local
+
+# SmartDelete data
+~/.smartdelete/
+
+# Claude Code
+.claude/
+
+# HuggingFace cache
+.cache/

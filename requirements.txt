@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+sqlalchemy[asyncio]
+aiosqlite
+chromadb
+open-clip-torch
+face_recognition
+imagehash
+scikit-learn
+apscheduler
+watchdog
+anthropic
+send2trash
+Pillow
+opencv-python
+pydantic
