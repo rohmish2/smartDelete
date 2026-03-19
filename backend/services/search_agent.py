@@ -5,7 +5,7 @@ import json
 import anthropic
 import chromadb
 
-from backend.config import ANTHROPIC_API_KEY, CHROMA_PATH, CLAUDE_MODEL
+from backend.config import get_api_key, CHROMA_PATH, CLAUDE_MODEL
 from backend.services.embedder import get_text_embedding
 
 SYSTEM_PROMPT = """You are a photo search assistant. Given a user query and a list of available photo clusters,
@@ -29,7 +29,10 @@ async def semantic_search(
     Returns (results, reasoning) where results is a list of
     {"id": str, "score": float} dicts.
     """
-    client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
+    api_key = get_api_key()
+    if not api_key:
+        return [], "Anthropic API key not configured. Add it in Settings."
+    client = anthropic.Anthropic(api_key=api_key)
 
     cluster_summary = json.dumps(
         [{"cluster_id": c["cluster_id"], "label": c.get("label", ""), "type": c.get("type", "")} for c in clusters],

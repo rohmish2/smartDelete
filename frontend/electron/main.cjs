@@ -1,17 +1,30 @@
 const { app, BrowserWindow } = require('electron');
-const { spawn } = require('child_process');
+const { spawn, execSync } = require('child_process');
 const path = require('path');
+const http = require('http');
 
 let mainWindow;
 let backendProcess;
 
 const BACKEND_PORT = 8765;
+const PROJECT_ROOT = path.join(__dirname, '..', '..');
+
+function getUvicornPath() {
+  // Use the venv uvicorn if it exists
+  const venvUvicorn = path.join(PROJECT_ROOT, '.venv', 'bin', 'uvicorn');
+  try {
+    require('fs').accessSync(venvUvicorn);
+    return venvUvicorn;
+  } catch {
+    return 'uvicorn'; // fallback to system
+  }
+}
 
 function startBackend() {
-  const backendPath = path.join(__dirname, '..', '..', 'backend');
+  const uvicorn = getUvicornPath();
 
-  backendProcess = spawn('uvicorn', ['backend.main:app', '--port', String(BACKEND_PORT)], {
-    cwd: path.join(__dirname, '..', '..'),
+  backendProcess = spawn(uvicorn, ['backend.main:app', '--port', String(BACKEND_PORT)], {
+    cwd: PROJECT_ROOT,
     stdio: 'pipe',
     env: { ...process.env },
   });
@@ -29,6 +42,28 @@ function startBackend() {
   });
 }
 
+function waitForBackend(retries = 30) {
+  return new Promise((resolve) => {
+    const check = (remaining) => {
+      if (remaining <= 0) {
+        console.log('Backend did not start in time, opening anyway...');
+        resolve();
+        return;
+      }
+      http.get(`http://localhost:${BACKEND_PORT}/health`, (res) => {
+        if (res.statusCode === 200) {
+          resolve();
+        } else {
+          setTimeout(() => check(remaining - 1), 1000);
+        }
+      }).on('error', () => {
+        setTimeout(() => check(remaining - 1), 1000);
+      });
+    };
+    check(retries);
+  });
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1200,
@@ -42,7 +77,6 @@ function createWindow() {
     titleBarStyle: 'hiddenInset',
   });
 
-  // In development, load from Vite dev server
   const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged;
   if (isDev) {
     mainWindow.loadURL('http://localhost:5173');
@@ -55,11 +89,10 @@ function createWindow() {
   });
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   startBackend();
-
-  // Give backend a moment to start
-  setTimeout(createWindow, 2000);
+  await waitForBackend();
+  createWindow();
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

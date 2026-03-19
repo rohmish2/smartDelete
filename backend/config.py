@@ -12,6 +12,24 @@ CHROMA_PATH = str(_base / "chroma")
 THUMBNAIL_CACHE_PATH = str(_base / "thumbnails")
 
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+_KEY_FILE = _base / "api_key"
+
+
+def get_api_key() -> str:
+    """Return the Anthropic API key from env, file, or empty string."""
+    key = os.environ.get("ANTHROPIC_API_KEY", "")
+    if key:
+        return key
+    if _KEY_FILE.exists():
+        return _KEY_FILE.read_text().strip()
+    return ""
+
+
+def set_api_key(key: str) -> None:
+    """Persist the API key to disk."""
+    _KEY_FILE.write_text(key)
+    global ANTHROPIC_API_KEY
+    ANTHROPIC_API_KEY = key
 CLAUDE_MODEL = "claude-sonnet-4-6"
 
 PHASH_DISTANCE_THRESHOLD = 10

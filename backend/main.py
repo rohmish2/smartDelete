@@ -8,7 +8,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from PIL import Image
 
-from backend.config import THUMBNAIL_CACHE_PATH
+import anthropic
+
+from backend.config import THUMBNAIL_CACHE_PATH, get_api_key, set_api_key
 from backend.database import get_session, init_db
 from backend.models.photo import Photo
 from backend.routers import scan, duplicates, clusters, search, photos, rules, pending, analytics
@@ -73,3 +75,46 @@ async def get_thumbnail(photo_id: str):
 @app.get("/health")
 async def health():
     return {"status": "ok"}
+
+
+@app.get("/api/key/status")
+async def key_status():
+    """Check if the Anthropic API key is set and valid."""
+    key = get_api_key()
+    if not key:
+        return {"configured": False, "valid": False, "message": "No API key configured."}
+    try:
+        client = anthropic.Anthropic(api_key=key)
+        client.messages.create(
+            model="claude-sonnet-4-6",
+            max_tokens=10,
+            messages=[{"role": "user", "content": "hi"}],
+        )
+        return {"configured": True, "valid": True, "message": "API key is valid."}
+    except anthropic.AuthenticationError:
+        return {"configured": True, "valid": False, "message": "API key is invalid."}
+    except Exception as e:
+        return {"configured": True, "valid": False, "message": f"Error validating key: {str(e)}"}
+
+
+@app.post("/api/key/set")
+async def set_key(body: dict):
+    """Save the Anthropic API key."""
+    key = body.get("key", "").strip()
+    if not key:
+        return JSONResponse(status_code=400, content={"error": {"code": "missing_key", "message": "Key is required."}})
+    # Validate before saving
+    try:
+        client = anthropic.Anthropic(api_key=key)
+        client.messages.create(
+            model="claude-sonnet-4-6",
+            max_tokens=10,
+            messages=[{"role": "user", "content": "hi"}],
+        )
+    except anthropic.AuthenticationError:
+        return JSONResponse(status_code=400, content={"error": {"code": "invalid_key", "message": "Invalid API key."}})
+    except Exception as e:
+        return JSONResponse(status_code=400, content={"error": {"code": "error", "message": str(e)}})
+
+    set_api_key(key)
+    return {"configured": True, "valid": True, "message": "API key saved successfully."}
