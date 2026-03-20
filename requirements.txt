@@ -1,16 +1,34 @@
+# Core server
 fastapi
 uvicorn[standard]
+pydantic
+
+# Database
 sqlalchemy[asyncio]
 aiosqlite
+greenlet
+
+# Vector store
 chromadb
+
+# ML - embeddings & classification
 open-clip-torch
-face_recognition
 imagehash
 scikit-learn
+opencv-python
+Pillow
+pillow-heif
+huggingface_hub
+
+# Scheduling & file watching
 apscheduler
 watchdog
+
+# Anthropic API
 anthropic
+
+# File management
 send2trash
-Pillow
-opencv-python
-pydantic
+
+# Optional: face clustering (requires CMake: brew install cmake)
+# face_recognition

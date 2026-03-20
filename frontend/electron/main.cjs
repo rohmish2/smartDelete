@@ -10,14 +10,25 @@ const BACKEND_PORT = 8765;
 const PROJECT_ROOT = path.join(__dirname, '..', '..');
 
 function getUvicornPath() {
-  // Use the venv uvicorn if it exists
+  const fs = require('fs');
+  // Check venv (macOS/Linux)
   const venvUvicorn = path.join(PROJECT_ROOT, '.venv', 'bin', 'uvicorn');
   try {
-    require('fs').accessSync(venvUvicorn);
+    fs.accessSync(venvUvicorn);
     return venvUvicorn;
   } catch {
-    return 'uvicorn'; // fallback to system
+    // ignore
   }
+  // Check venv (Windows-style, just in case)
+  const venvUvicornWin = path.join(PROJECT_ROOT, '.venv', 'Scripts', 'uvicorn.exe');
+  try {
+    fs.accessSync(venvUvicornWin);
+    return venvUvicornWin;
+  } catch {
+    // ignore
+  }
+  // Fallback to system uvicorn
+  return 'uvicorn';
 }
 
 function startBackend() {
